@@ -1,0 +1,19 @@
+# ---- dataset synthesis (strikethrough.py, strikethrough_dataset.py, build_dataset.py) ----
+numpy
+opencv-python          # on a headless server, opencv-python-headless works too
+matplotlib             # notebook previews / test_strike.py
+
+# ---- LoRA training (train_lora_inpaint.py, strike_train/) ----
+# torch: install the build that matches your CUDA from https://pytorch.org first if the
+# default pip wheel doesn't suit your driver.
+torch>=2.3             # torch.amp.GradScaler(device=...)
+diffusers>=0.27
+transformers>=4.38
+peft>=0.10
+safetensors>=0.4
+pillow
+tqdm
+
+# Not imported by the code any more, but diffusers/transformers use it (when installed)
+# for faster, lower-memory model loading. Safe to drop.
+accelerate>=0.27
