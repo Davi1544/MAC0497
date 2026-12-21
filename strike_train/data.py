@@ -49,6 +49,24 @@ def make_batches(n, batch_size, seed, epoch, start_step=0):
             for s in range(start_step, n // batch_size)]
 
 
+def load_pil_triplet(root, rec, size):
+    """
+    (clean, struck, mask) as PIL images at size x size. Images use bicubic resizing, the
+    mask bilinear (still grey-valued: threshold at 127 to get it binary). Shared by training
+    and inference so both prepare images identically.
+    """
+    root = Path(root)
+    gt = Image.open(root / rec["clean"]).convert("RGB")
+    st = Image.open(root / rec["struck"]).convert("RGB")
+    mk = Image.open(root / rec["mask"]).convert("L")
+    if not (gt.size == st.size == mk.size):
+        raise ValueError(f"size mismatch {gt.size} {st.size} {mk.size}")
+    if gt.size != (size, size):
+        gt, st = gt.resize((size, size), Image.BICUBIC), st.resize((size, size), Image.BICUBIC)
+        mk = mk.resize((size, size), Image.BILINEAR)
+    return gt, st, mk
+
+
 class StrikeDataset(Dataset):
     """
     Returns {"gt", "masked", "mask", "id"}:
@@ -74,15 +92,8 @@ class StrikeDataset(Dataset):
         return len(self.records)
 
     def _get(self, i):
-        rec, S = self.records[i], self.size
-        gt = Image.open(self.root / rec["clean"]).convert("RGB")
-        st = Image.open(self.root / rec["struck"]).convert("RGB")
-        mk = Image.open(self.root / rec["mask"]).convert("L")
-        if not (gt.size == st.size == mk.size):
-            raise ValueError(f"size mismatch {gt.size} {st.size} {mk.size}")
-        if gt.size != (S, S):
-            gt, st = gt.resize((S, S), Image.BICUBIC), st.resize((S, S), Image.BICUBIC)
-            mk = mk.resize((S, S), Image.BILINEAR)
+        rec = self.records[i]
+        gt, st, mk = load_pil_triplet(self.root, rec, self.size)
 
         to_t = lambda im: torch.from_numpy(np.asarray(im).copy()).permute(2, 0, 1).float() / 127.5 - 1
         gt, st = to_t(gt), to_t(st)

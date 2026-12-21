@@ -1,0 +1,104 @@
+{
+  "summary": {
+    "struck": {
+      "mae": 31.86293909397756,
+      "psnr": 15.387165424044474
+    },
+    "base": {
+      "mae": 28.979151737449854,
+      "psnr": 16.686425629351945
+    },
+    "lora": {
+      "mae": 8.843996494687506,
+      "psnr": 26.000547460811646
+    }
+  },
+  "per_sample": [
+    {
+      "id": "img_3_front_rgb_b0003_v00",
+      "struck_mae": 34.589653212052305,
+      "base_mae": 34.83699071442107,
+      "lora_mae": 8.807163160886867,
+      "struck_psnr": 14.719198994815002,
+      "base_psnr": 14.047356467076899,
+      "lora_psnr": 25.102895616203416
+    },
+    {
+      "id": "img_3_front_rgb_b0025_v02",
+      "struck_mae": 35.09137858347386,
+      "base_mae": 25.63722596964587,
+      "lora_mae": 7.424922709387296,
+      "struck_psnr": 14.416990891976125,
+      "base_psnr": 14.982795971216717,
+      "lora_psnr": 27.053181285635457
+    },
+    {
+      "id": "img_3_front_rgb_b0049_v01",
+      "struck_mae": 33.60436137071651,
+      "base_mae": 28.93201754385965,
+      "lora_mae": 6.747786522380718,
+      "struck_psnr": 14.758924029905788,
+      "base_psnr": 14.740500585352008,
+      "lora_psnr": 28.19568049843493
+    },
+    {
+      "id": "img_3_front_rgb_b0071_v00",
+      "struck_mae": 28.722317351598175,
+      "base_mae": 36.49534597822269,
+      "lora_mae": 16.15918071654373,
+      "struck_psnr": 15.724899373575296,
+      "base_psnr": 12.544583848846656,
+      "lora_psnr": 18.666607651830734
+    },
+    {
+      "id": "img_3_front_rgb_b0089_v02",
+      "struck_mae": 36.56011921074267,
+      "base_mae": 52.826425047958345,
+      "lora_mae": 13.112222526719648,
+      "struck_psnr": 14.332832346555877,
+      "base_psnr": 10.5558706999965,
+      "lora_psnr": 21.08851721386938
+    },
+    {
+      "id": "img_3_front_rgb_b0110_v01",
+      "struck_mae": 32.63566624632198,
+      "base_mae": 16.959121479613284,
+      "lora_mae": 8.065100882723833,
+      "struck_psnr": 15.09417159099346,
+      "base_psnr": 20.500292832154834,
+      "lora_psnr": 25.932939222909827
+    },
+    {
+      "id": "img_3_front_rgb_b0132_v00",
+      "struck_mae": 32.01535087719298,
+      "base_mae": 30.55618686868687,
+      "lora_mae": 5.80145202020202,
+      "struck_psnr": 15.017906504070575,
+      "base_psnr": 15.093262595506935,
+      "lora_psnr": 29.529116697119186
+    },
+    {
+      "id": "img_3_front_rgb_b0153_v02",
+      "struck_mae": 21.68466589972198,
+      "base_mae": 5.589900297191065,
+      "lora_mae": 4.634143418655929,
+      "struck_psnr": 19.032399660463668,
+      "base_psnr": 31.026742034665006,
+      "lora_psnr": 32.43544150049025
+    }
+  ],
+  "args": {
+    "run": "/scratch/davi1420/run1",
+    "data": "/scratch/davi1420/MAC0497/data",
+    "which": "best",
+    "split": "val",
+    "n": 8,
+    "steps": 30,
+    "size": 512,
+    "seed": 0,
+    "prompt": "",
+    "base": "stable-diffusion-v1-5/stable-diffusion-inpainting",
+    "out": null,
+    "device": "cuda"
+  }
+}

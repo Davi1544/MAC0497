@@ -73,7 +73,7 @@ def get_args(argv=None):
     ap.add_argument("--val_every_steps", type=int, default=200, help="0 disables validation")
     ap.add_argument("--val_max_samples", type=int, default=64)
     ap.add_argument("--num_workers", type=int, default=4)
-    ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    ap.add_argument("--device", default=None, help="cuda | cpu (default: cuda; never falls back to CPU silently)")
     ap.add_argument("--seed", type=int, default=0)
     return ap.parse_args(argv)
 
@@ -110,9 +110,18 @@ def make_datasets(cfg, out):
 
 def main(argv=None):
     cfg = get_args(argv)
+    if cfg.device is None:
+        if not torch.cuda.is_available():
+            raise SystemExit(
+                "CUDA is not available to PyTorch, so training would run on the CPU (far too slow).\n"
+                f"  torch {torch.__version__}, built for CUDA {torch.version.cuda}; compare with the driver's CUDA version in nvidia-smi.\n"
+                "  Reinstall a torch build the driver supports, or pass --device cpu if you really want the CPU.")
+        cfg.device = "cuda"
     out = Path(cfg.out)
     out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(cfg.seed)
+    dev_name = torch.cuda.get_device_name(0) if cfg.device.startswith("cuda") else "CPU (this will be very slow)"
+    print(f"device: {cfg.device} - {dev_name} | torch {torch.__version__} (CUDA {torch.version.cuda})")
 
     resume_path = None
     if cfg.resume == "auto":

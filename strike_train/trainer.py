@@ -182,6 +182,8 @@ class Trainer:
     def train_step(self, batch):
         B = len(batch["id"])
         self.opt.zero_grad(set_to_none=True)
+        if self.dev.type == "cuda":
+            torch.cuda.reset_peak_memory_stats(self.dev)
         diff = vae_l1 = 0.0
         keys = ("gt", "masked", "mask")
         for parts in zip(*(torch.split(batch[k], self.micro) for k in keys)):
@@ -200,7 +202,9 @@ class Trainer:
             if self.nonfinite >= 20:
                 raise TrainingAborted("20 consecutive non-finite gradients: training has diverged")
         self.opt.zero_grad(set_to_none=True)
-        return {"loss": diff, "vae_l1": vae_l1, "grad_norm": float(gn)}
+        mem = torch.cuda.max_memory_allocated(self.dev) / 1e9 if self.dev.type == "cuda" else None
+        return {"loss": diff, "vae_l1": vae_l1, "grad_norm": float(gn),
+                "peak_mem_gb": round(mem, 2) if mem is not None else None}
 
     @torch.no_grad()
     def validate(self):
@@ -295,6 +299,7 @@ class Trainer:
         if self.use_vae:       # no dropout/BN in the VAE; older diffusers only checkpoints the decoder in train mode
             self.vae.train()
         n_new = 0
+        t_ready = time.time()
         bar = tqdm(total=self.total_steps, initial=self.global_step, dynamic_ncols=True)
         while self.epoch < cfg.epochs:
             self.train_ds.set_epoch(self.epoch)
@@ -306,6 +311,7 @@ class Trainer:
                                 pin_memory=self.dev.type == "cuda",
                                 generator=torch.Generator().manual_seed(cfg.seed + self.epoch))
             for batch in loader:
+                wait = time.time() - t_ready          # time spent waiting for the data loader
                 t0 = time.time()
                 m = self._run_guarded(self.train_step, batch)
                 self.step_in_epoch += 1
@@ -314,7 +320,7 @@ class Trainer:
                 append_jsonl(self.steps_log, {
                     "step": self.global_step, "epoch": self.epoch, "step_in_epoch": self.step_in_epoch,
                     **m, "lr": self.lr_sched.get_last_lr()[0], "micro": self.micro,
-                    "sec": round(time.time() - t0, 2), "ids": batch["id"]})
+                    "sec": round(time.time() - t0, 2), "data_wait_sec": round(wait, 2), "ids": batch["id"]})
                 bar.update(1)
                 bar.set_postfix(loss=f"{m['loss']:.4f}", epoch=self.epoch, micro=self.micro)
 
@@ -322,6 +328,7 @@ class Trainer:
                     self.save_checkpoint("periodic")
                 if cfg.val_every_steps and len(self.val_ds) and self.global_step % cfg.val_every_steps == 0:
                     self._log_val()
+                t_ready = time.time()
                 if self.stop_requested or (cfg.max_new_steps and n_new >= cfg.max_new_steps):
                     path = self.save_checkpoint("stop")
                     print(f"\nstopped at step {self.global_step}; checkpoint {path}. "
